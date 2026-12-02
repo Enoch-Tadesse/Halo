@@ -7,10 +7,67 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../theme/app_theme.dart';
 
+/// Opens the "Contact devs" form as a bottom sheet.
+Future<void> showContactDeveloperSheet(BuildContext context) {
+  return showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    backgroundColor: AppTheme.surface,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+    ),
+    builder: (sheetContext) => Padding(
+      padding: EdgeInsets.only(
+        bottom: MediaQuery.viewInsetsOf(sheetContext).bottom,
+      ),
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(20, 10, 20, 20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Center(
+              child: Container(
+                width: 36,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: AppTheme.border,
+                  borderRadius: BorderRadius.circular(99),
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+            const Text(
+              'Contact devs',
+              style: TextStyle(
+                fontSize: 19,
+                fontWeight: FontWeight.w700,
+                color: AppTheme.textPrimary,
+              ),
+            ),
+            const SizedBox(height: 4),
+            ContactDeveloperCard(
+              embedded: true,
+              onSent: () => Navigator.of(sheetContext).pop(),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
 /// "Contact developer" form: name, topic + subject, message. Sending opens the
 /// user's mail app (Gmail etc.) with everything pre-filled.
 class ContactDeveloperCard extends StatefulWidget {
-  const ContactDeveloperCard({super.key});
+  const ContactDeveloperCard({super.key, this.embedded = false, this.onSent});
+
+  /// When true, renders without its own card background (e.g. in a sheet).
+  final bool embedded;
+
+  /// Called after the mail app was opened successfully.
+  final VoidCallback? onSent;
 
   static const String developerEmail = 'henok.tadesse.dev@gmail.com';
 
@@ -95,6 +152,7 @@ class _ContactDeveloperCardState extends State<ContactDeveloperCard> {
     if (opened) {
       _subjectController.clear();
       _bodyController.clear();
+      widget.onSent?.call();
       messenger.showSnackBar(
         const SnackBar(
           content: Text('Opening your email app — tap send there.'),
@@ -142,12 +200,14 @@ class _ContactDeveloperCardState extends State<ContactDeveloperCard> {
     const fieldText = TextStyle(fontSize: 14, color: AppTheme.textPrimary);
 
     return Container(
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: AppTheme.surface,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppTheme.border),
-      ),
+      padding: widget.embedded ? EdgeInsets.zero : const EdgeInsets.all(18),
+      decoration: widget.embedded
+          ? null
+          : BoxDecoration(
+              color: AppTheme.surface,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: AppTheme.border),
+            ),
       child: Form(
         key: _formKey,
         child: Column(

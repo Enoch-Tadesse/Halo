@@ -31,6 +31,22 @@ class SettingsScreen extends StatelessWidget {
               'Settings',
               style: TextStyle(fontWeight: FontWeight.w700, fontSize: 19),
             ),
+            actions: [
+              Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: TextButton.icon(
+                  style: TextButton.styleFrom(
+                    foregroundColor: AppTheme.accentTeal,
+                  ),
+                  onPressed: () => showContactDeveloperSheet(context),
+                  icon: const Icon(Icons.mail_outline_rounded, size: 18),
+                  label: const Text(
+                    'Contact devs',
+                    style: TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                ),
+              ),
+            ],
           ),
           body: SafeArea(
             child: ListView(
@@ -94,10 +110,6 @@ class SettingsScreen extends StatelessWidget {
                     ],
                   ),
                 ),
-                const SizedBox(height: 24),
-                const _SectionTitle('CONTACT DEVELOPER'),
-                const SizedBox(height: 10),
-                const ContactDeveloperCard(),
                 const SizedBox(height: 24),
                 const _AboutRow(),
               ],
